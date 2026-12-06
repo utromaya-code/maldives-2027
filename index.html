@@ -276,6 +276,10 @@ h2 em{color:var(--lagoon)}
 .gallery button{display:block;width:100%;padding:0;margin:0 0 16px;border:0;background:none;border-radius:16px;overflow:hidden;cursor:zoom-in;break-inside:avoid;box-shadow:0 24px 50px -32px rgba(11,34,51,.6)}
 .gallery img{width:100%;transition:transform 1s cubic-bezier(.2,.7,.2,1),filter .6s}
 .gallery button:hover img{transform:scale(1.04)}
+.hotel-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gallery.hotel-gallery button{margin:0}
+.hotel-gallery img{aspect-ratio:4/3;object-fit:cover}
+.hotel-gallery .balcony img{object-position:center 65%}
 .lightbox{position:fixed;inset:0;z-index:100;background:rgba(6,20,30,.94);display:none;align-items:center;justify-content:center;padding:4vw}
 .lightbox.open{display:flex}
 .lightbox img{max-width:100%;max-height:88vh;border-radius:12px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
@@ -534,6 +538,7 @@ footer p{margin:0 0 8px}
     .flight,.pack{grid-template-columns:1fr}
   .gallery{columns:2;column-gap:10px}
   .gallery button{margin-bottom:10px;border-radius:12px}
+  .hotel-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .incl-box{padding:30px 22px 22px}
   .faq-list details p{padding-right:0}
   .lb-prev,.lb-next{top:auto;bottom:24px;transform:none}
@@ -623,6 +628,23 @@ footer p{margin:0 0 8px}
       </a>
     </div>
     <p class="parts-note reveal"><b>Одно цельное путешествие:</b> группа вместе проходит весь маршрут — от первой ночи на Дигуре до последнего утра на яхте.</p>
+  </div>
+</section>
+
+<!-- ============ HOTEL ============ -->
+<section class="sec sand" id="hotel" aria-labelledby="hotel-heading">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <h2 id="hotel-heading">Фото отеля <em>на Дигуре</em></h2>
+    </div>
+    <div class="gallery hotel-gallery reveal">
+      <button type="button"><img src="img/hotel-room.webp" alt="Двухместный номер" loading="lazy" width="1280" height="960"></button>
+      <button type="button" class="balcony"><img src="img/hotel-balcony.webp" alt="Балкон с креслами и видом на пальмы" loading="lazy" width="960" height="1280"></button>
+      <button type="button"><img src="img/hotel-room-window.webp" alt="Кровать рядом с выходом на балкон" loading="lazy" width="960" height="1280"></button>
+      <button type="button"><img src="img/hotel-room-interior.webp" alt="Интерьер номера с письменным столом" loading="lazy" width="960" height="1280"></button>
+      <button type="button"><img src="img/hotel-terrace.webp" alt="Терраса с видом на зелень" loading="lazy" width="512" height="768"></button>
+      <button type="button"><img src="img/hotel-room-tea.webp" alt="Чайный уголок в номере" loading="lazy" width="960" height="1280"></button>
+    </div>
   </div>
 </section>
 
@@ -810,7 +832,7 @@ footer p{margin:0 0 8px}
         <details class="day" open>
           <summary><span class="dn">01</span><span><span class="dd">Пт · 26 марта</span><span class="dt">Прилёт в Мале и переезд на Дигуру</span></span><span class="pm"></span></summary>
           <div class="day-body">
-            <p>Встречаемся в аэропорту Мале и отправляемся на скоростном пароме на остров Дигура. Заселяемся в отель на берегу.</p>
+            <p>Встречаемся в аэропорту Мале и отправляемся на скоростном пароме на остров Дигура. Заселяемся в отель на берегу. <a href="#hotel">Фото отеля</a></p>
             <p>Дигура — настоящий рай: длинные белоснежные пляжи, джунгли внутри острова, песчаная коса, уходящая в лагуну, и совсем немного туристов даже в сезон. Купаться можно даже ночью. Знакомимся с побережьем и островом.</p>
             <p>Фруктовый перекус и сапборды в лагуне.</p>
             <p class="eve">Вечер: йога на закате, ужин, медитация Нада-Брахма или бхрамари-пранаяма — для тишины ума.</p>
@@ -1202,17 +1224,36 @@ footer p{margin:0 0 8px}
 
   // галерея — лайтбокс
   var lb=document.getElementById('lightbox'), lbImg=lb.querySelector('img');
-  var items=[].slice.call(document.querySelectorAll('#gallery-grid button')), idx=0;
+  var lbClose=lb.querySelector('.lb-close'), lbNext=lb.querySelector('.lb-next');
+  var items=[], idx=0, opener;
   function show(i){ idx=(i+items.length)%items.length; var im=items[idx].querySelector('img'); lbImg.src=im.src; lbImg.alt=im.alt; }
-  items.forEach(function(b,i){ b.addEventListener('click',function(){ show(i); lb.classList.add('open'); document.body.style.overflow='hidden'; }); });
-  function close(){ lb.classList.remove('open'); document.body.style.overflow=''; }
-  lb.querySelector('.lb-close').addEventListener('click',close);
+  document.querySelectorAll('.gallery').forEach(function(gallery){
+    var buttons=gallery.querySelectorAll('button');
+    buttons.forEach(function(button,i){
+      button.addEventListener('click',function(){
+        items=buttons;
+        opener=button;
+        show(i);
+        lb.classList.add('open');
+        document.body.style.overflow='hidden';
+        lbClose.focus();
+      });
+    });
+  });
+  function close(){
+    lb.classList.remove('open');
+    document.body.style.overflow='';
+    opener.focus({preventScroll:true});
+  }
+  lbClose.addEventListener('click',close);
   lb.querySelector('.lb-prev').addEventListener('click',function(e){ e.stopPropagation(); show(idx-1); });
-  lb.querySelector('.lb-next').addEventListener('click',function(e){ e.stopPropagation(); show(idx+1); });
+  lbNext.addEventListener('click',function(e){ e.stopPropagation(); show(idx+1); });
   lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
   document.addEventListener('keydown',function(e){
     if(!lb.classList.contains('open')) return;
     if(e.key==='Escape') close(); if(e.key==='ArrowLeft') show(idx-1); if(e.key==='ArrowRight') show(idx+1);
+    if(e.key==='Tab' && e.shiftKey && document.activeElement===lbClose){ e.preventDefault(); lbNext.focus(); }
+    if(e.key==='Tab' && !e.shiftKey && document.activeElement===lbNext){ e.preventDefault(); lbClose.focus(); }
   });
 
 
